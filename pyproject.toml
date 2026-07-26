@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handwriting-paper-generator"
+version = "1.0.0"
+description = "Command-line generator for printable handwriting practice paper PDFs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["handwriting", "practice", "paper", "pdf", "ruled", "penmanship"]
+
+# No third-party dependencies: the PDF is written directly.
+dependencies = []
+
+[project.scripts]
+handwriting-paper = "handwriting_paper:main"
+
+[tool.setuptools]
+py-modules = ["handwriting_paper"]
