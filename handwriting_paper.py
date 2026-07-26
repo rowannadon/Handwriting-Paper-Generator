@@ -205,8 +205,8 @@ def layout_rows(cfg: PaperConfig) -> tuple[list[LineSpec], int]:
         top_y = top_start - i * pitch
         base_y = top_y - cfg.line_spacing
 
-        specs.append(LineSpec(top_y, cfg.line_color, cfg.line_width, cfg.line_style))
-        specs.append(LineSpec(base_y, cfg.line_color, cfg.line_width, cfg.line_style))
+        specs.append(LineSpec(top_y, cfg.top_line_color, cfg.line_width, cfg.line_style))
+        specs.append(LineSpec(base_y, cfg.bottom_line_color, cfg.line_width, cfg.line_style))
         if cfg.midline:
             mid_y = base_y + cfg.line_spacing * cfg.midline_position
             specs.append(
@@ -306,11 +306,24 @@ def build_pdf(content: bytes, page_w: float, page_h: float, num_pages: int) -> b
 # CLI
 # ---------------------------------------------------------------------------
 
+class _HelpFormatter(argparse.ArgumentDefaultsHelpFormatter):
+    """Like ArgumentDefaultsHelpFormatter, but don't append "(default: None)".
+
+    Options whose default is ``None`` state their effective default in the help
+    text instead, so the auto-generated note would only be noise.
+    """
+
+    def _get_help_string(self, action):
+        if action.default is None:
+            return action.help
+        return super()._get_help_string(action)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="handwriting_paper.py",
         description="Generate printable handwriting practice paper as a PDF.",
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        formatter_class=_HelpFormatter,
         epilog=(
             "Measurements accept decimals, fractions or mixed numbers "
             '("0.625", "5/8", "1 1/8"). Colors accept names, hex (#3478c5) '
@@ -335,8 +348,14 @@ def build_parser() -> argparse.ArgumentParser:
                    dest="row_gap",
                    help="blank gap between consecutive rows")
 
-    p.add_argument("--line-color", default="lightblue",
-                   help="color of the top and base lines")
+    p.add_argument("--top-line-color", default=None,
+                   help="color of the top line (default: blue)")
+    p.add_argument("--bottom-line-color", "--base-line-color", default=None,
+                   dest="bottom_line_color",
+                   help="color of the bottom/base line (default: red)")
+    p.add_argument("--line-color", default=None,
+                   help="convenience: set BOTH the top and bottom lines to this "
+                        "color (an explicit --top/--bottom-line-color still wins)")
     p.add_argument("--line-style", default="solid", choices=LINE_STYLES,
                    help="style of the top and base lines")
     p.add_argument("--line-width", type=float, default=1.0, metavar="PT",
@@ -345,7 +364,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--midline", action=argparse.BooleanOptionalAction,
                    default=True,
                    help="draw the central (mid) line")
-    p.add_argument("--midline-color", default="red",
+    p.add_argument("--midline-color", default="blue",
                    help="color of the central line")
     p.add_argument("--midline-style", default="dashed", choices=LINE_STYLES,
                    help="style of the central line")
@@ -389,6 +408,11 @@ def config_from_args(args: argparse.Namespace) -> PaperConfig:
     if args.line_width <= 0 or args.midline_width <= 0:
         raise ValueError("line widths must be greater than 0")
 
+    # Resolve line colors: an individual flag wins, then --line-color, then the
+    # per-line default (top/mid = blue, bottom = red).
+    top_color = args.top_line_color or args.line_color or "blue"
+    bottom_color = args.bottom_line_color or args.line_color or "red"
+
     return PaperConfig(
         page_w=page_w,
         page_h=page_h,
@@ -398,7 +422,8 @@ def config_from_args(args: argparse.Namespace) -> PaperConfig:
         margin_right=margin(args.margin_right),
         line_spacing=line_spacing,
         row_gap=row_gap,
-        line_color=parse_color(args.line_color),
+        top_line_color=parse_color(top_color),
+        bottom_line_color=parse_color(bottom_color),
         line_style=args.line_style,
         line_width=args.line_width,
         midline=args.midline,

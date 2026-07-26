@@ -21,10 +21,13 @@ python3 handwriting_paper.py
 This writes `handwriting.pdf` with the defaults:
 
 - **5/8"** line spacing
-- **light blue**, **solid** top and base lines
-- a **dashed red** central line
+- a **blue solid** top line and a **red solid** bottom (base) line
+- a **blue dashed** central line
 - **1/8"** gap between each set of lines
 - US Letter, 0.5" margins
+
+Top and bottom lines have independent colors. Use `--top-line-color` /
+`--bottom-line-color` for each, or `--line-color` to set both at once.
 
 ## Layout model
 
@@ -56,11 +59,13 @@ This writes `handwriting.pdf` with the defaults:
 | `--orientation` | `portrait` | `portrait` or `landscape` |
 | `--line-spacing` | `5/8` | Height of each writing row, in inches |
 | `--row-gap` (`--set-spacing`) | `1/8` | Gap between rows, in inches |
-| `--line-color` | `lightblue` | Color of the top/base lines |
-| `--line-style` | `solid` | `solid`, `dashed`, or `dotted` |
+| `--top-line-color` | `blue` | Color of the top line |
+| `--bottom-line-color` (`--base-line-color`) | `red` | Color of the bottom/base line |
+| `--line-color` | — | Convenience: set both top and bottom to one color |
+| `--line-style` | `solid` | `solid`, `dashed`, or `dotted` (top + base) |
 | `--line-width` | `1.0` | Top/base line width, in points |
 | `--midline` / `--no-midline` | on | Draw the central line |
-| `--midline-color` | `red` | Central line color |
+| `--midline-color` | `blue` | Central line color |
 | `--midline-style` | `dashed` | `solid`, `dashed`, or `dotted` |
 | `--midline-width` | `0.75` | Central line width, in points |
 | `--midline-position` | `0.5` | Position 0–1 from baseline (0.5 = halfway) |
